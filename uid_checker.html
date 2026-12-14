@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>UID Checker - Free Fire Inspector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--line:rgba(255,255,255,.18);--stroke-soft:rgba(255,255,255,.08);--tx:#fff;--mut:rgba(255,255,255,.66);--dim:rgba(255,255,255,.42);--grad:linear-gradient(135deg,#fff 0%,#d9d9d9 50%,#9a9a9a 100%);--sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--xl:28px;--lg:22px;--md:16px;--sm:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;background:var(--bg)}
+body{font-family:var(--sans);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased;position:relative}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{display:block;flex:none}
+.hidden{display:none!important}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 0%,rgba(57,255,20,.22),transparent 55%),radial-gradient(circle at 50% 100%,rgba(57,255,20,.14),transparent 50%),radial-gradient(rgba(57,255,20,.16) 1px,transparent 1.6px) 0 0/14px 14px,#000}
+.orb{position:absolute;border-radius:50%;background:linear-gradient(145deg,#c8ff7a,#1fbf00 55%,#021a00);box-shadow:0 0 90px rgba(57,255,20,.45);-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent);mask-image:radial-gradient(closest-side,#000 76%,transparent);animation:fl 14s ease-in-out infinite alternate}
+.o1{width:300px;height:300px;top:20px;left:-90px;opacity:.55}
+.o2{width:260px;height:260px;top:42%;right:-90px;opacity:.45;animation-duration:17s}
+.o3{width:320px;height:320px;bottom:-130px;left:12%;opacity:.4;animation-duration:20s}
+@keyframes fl{from{transform:translateY(-24px)}to{transform:translateY(24px)}}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);border-top-color:rgba(255,255,255,.32);border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);position:relative;z-index:1}
+.app-header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke-soft);padding-top:env(safe-area-inset-top,0px)}
+.header-in{max-width:1180px;margin:0 auto;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-ic{width:44px;height:44px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,255,255,.55);background:#000}.brand-ic img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{text-transform:uppercase;letter-spacing:2.4px;font-weight:800;font-size:.95rem;color:#39ff14;text-shadow:0 0 14px rgba(57,255,20,.5)}
+.brand-name b{font-weight:800;color:#39ff14}
+.brand-txt small{font-size:.58rem;letter-spacing:2px;color:var(--dim);font-weight:700}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 16px 56px}
+.hero{max-width:640px;margin:0 auto;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);margin-bottom:18px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pu 1.8s ease-in-out infinite}
+@keyframes pu{50%{opacity:.25;transform:scale(.7)}}
+.hero h1{font-size:clamp(2.4rem,11vw,4.4rem);font-weight:900;line-height:1.05;letter-spacing:-1.5px}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#fff 30%,#8e8e96 60%,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.hero>p{color:var(--mut);margin:16px auto 22px;line-height:1.55;font-size:.98rem}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 8px;margin-bottom:16px;border-radius:20px}
+.strip div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid var(--stroke-soft)}
+.strip div:last-child{border:0}
+.strip b{font-size:1.1rem;font-weight:800}
+.strip span{font-size:.64rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:700}
+.search{padding:16px;border-radius:var(--xl)}
+.search-form{display:flex;flex-direction:column;gap:12px}
+.input-wrap{position:relative}
+.input-wrap>svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.uid-input{width:100%;height:64px;font-family:var(--mono);font-size:1.2rem;font-weight:600;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:15px;padding:0 118px 0 52px;outline:0;transition:border-color .2s,box-shadow .2s}
+.uid-input::placeholder{color:var(--dim);font-weight:500;font-size:1rem}
+.uid-input:focus{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+.paste-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.08);transition:transform .15s}
+.go-btn,.dl-btn,.retry{background:linear-gradient(180deg,#fff,#cfcfcf);color:#000;font-weight:800;letter-spacing:1px;box-shadow:0 10px 30px -10px rgba(255,255,255,.35),inset 0 1px 0 #fff;transition:transform .15s,opacity .2s;position:relative;overflow:hidden}
+.go-btn{height:60px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1rem}
+.dl-btn,.retry{height:52px;padding:0 28px;border-radius:999px;font-size:.9rem}
+.go-btn:active,.dl-btn:active,.retry:active,.paste-btn:active,.mini-copy:active{transform:scale(.975)}
+.go-btn:disabled{opacity:.8;cursor:progress}
+.go-btn:disabled::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.95) 50%,transparent 70%);transform:translateX(-100%);animation:sw 1.2s linear infinite}
+@keyframes sw{to{transform:translateX(100%)}}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px;text-align:left}
+.feat{padding:16px;border-radius:20px;min-width:0}
+.feat-ic{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;margin-bottom:12px;background:rgba(255,255,255,.06)}
+.feat b{display:block;font-size:.88rem;font-weight:800;margin-bottom:4px}
+.feat small{display:block;font-size:.74rem;line-height:1.4;color:var(--mut)}
+.error,.results{scroll-margin-top:96px}
+.error{max-width:640px;margin:22px auto 0;padding:20px;text-align:center}
+.error-top{display:flex;gap:14px;align-items:flex-start;text-align:left;margin-bottom:16px}
+.error-top svg{margin-top:2px}
+.error h4{font-size:1.05rem;font-weight:800;margin-bottom:4px}
+.error p{color:var(--mut);font-size:.9rem;line-height:1.5;word-break:break-word}
+.results{display:flex;flex-direction:column;gap:16px}
+.profile{scroll-margin-top:96px;padding:22px;display:flex;flex-direction:column;gap:18px;border-radius:var(--xl)}
+.lvl{display:inline-block;background:linear-gradient(180deg,#fff,#cfcfcf);color:#000;font-family:var(--mono);font-weight:700;font-size:.78rem;padding:6px 14px;border-radius:999px}
+.pname{font-size:2rem;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin:12px 0 12px;word-break:break-word}
+.pname.long{font-size:1.5rem}
+.pname.xlong{font-size:1.2rem}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.74rem;font-weight:700;background:rgba(255,255,255,.06)}
+.pill.prime,.pill.verified{color:#fff;border-color:rgba(255,255,255,.7)}
+.uid-line{display:flex;align-items:center;gap:10px;font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:700}
+.uid-line b{font-family:var(--mono);font-size:.95rem;color:#fff;letter-spacing:.5px}
+.mini-copy{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(255,255,255,.06);transition:transform .15s}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--stroke-soft);border-radius:var(--md);background:rgba(0,0,0,.3);min-width:0}
+.stat-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--grad);color:#000}
+.stat small{display:block;font-size:.64rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:700}
+.stat b{font-family:var(--mono);font-size:1.1rem;font-weight:700;word-break:break-word}
+.bio{padding:20px;border-radius:var(--lg)}
+.bio h3{font-size:.72rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);margin-bottom:10px;font-weight:700}
+.bio p{color:var(--mut);line-height:1.6;font-size:.95rem;word-break:break-word;margin-bottom:12px;white-space:pre-wrap}
+.cards{display:grid;grid-template-columns:1fr;gap:16px}
+.card{padding:20px;border-radius:var(--lg);min-width:0}
+.card-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:800;font-size:.95rem}
+.card-ic{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.tier,.big-name{font-size:1.4rem;font-weight:800;word-break:break-word;margin-bottom:2px}
+.pts{font-family:var(--mono);color:var(--mut);font-size:.9rem;margin-bottom:8px}
+.pair{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.pair:last-child{border-bottom:0}
+.k{font-size:.7rem;text-transform:uppercase;letter-spacing:1.4px;color:rgba(255,255,255,.52);font-weight:600}
+.v{font-family:var(--mono);font-size:.95rem;font-weight:600;text-align:right;word-break:break-word;min-width:0}
+.sub{font-size:.7rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:8px}
+.armory,.explorer{padding:22px;border-radius:var(--lg)}
+.sec-h{font-size:1.05rem;font-weight:800;margin-bottom:16px}
+.gear{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+.gear-box{padding:14px;border:1px solid var(--stroke-soft);border-radius:var(--md);background:rgba(0,0,0,.3);min-width:0}
+.gear-box b{display:block;font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.gchip{font-family:var(--mono);font-size:.72rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.07)}
+.empty{font-size:.78rem;color:var(--dim)}
+.fids{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fid{padding:12px;border:1px solid var(--stroke-soft);border-radius:var(--sm);background:rgba(0,0,0,.3);min-width:0}
+.fid small{display:block;font-size:.6rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:4px}
+.fid b{font-family:var(--mono);font-size:.85rem;word-break:break-word}
+.explorer{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.explorer>svg{color:#fff}
+.dl-title{font-size:1.1rem;font-weight:800}
+.dl-sub{color:var(--mut);font-size:.88rem;line-height:1.5;margin-top:4px}
+.dl-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:.7rem;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim);font-weight:700}
+.dl-meta b{display:block;font-family:var(--mono);font-size:.9rem;color:#fff;letter-spacing:0;text-transform:none;margin-top:3px;word-break:break-all}
+.loading{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;place-items:center;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.loader-box{width:min(92vw,380px);padding:30px 22px;text-align:center;z-index:2}
+.stage{position:relative;width:150px;height:150px;margin:0 auto 18px;display:grid;place-items:center}
+.halo{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);animation:pu 2.4s ease-in-out infinite}
+.orbit{position:absolute;inset:0;border:1px dashed rgba(255,255,255,.35);border-radius:50%;animation:spin 14s linear infinite}
+.orbit.two{inset:12px;animation-direction:reverse;animation-duration:9s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:20px;width:110px;height:110px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.track{stroke:rgba(255,255,255,.12)}
+#ringFill{stroke:#fff;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s linear}
+.core{position:relative;color:#fff}
+.percent{font-family:var(--mono);font-size:2rem;font-weight:700}
+.load-name{font-weight:800;margin-top:4px}
+.load-step{font-size:.82rem;color:var(--mut);margin-top:4px;min-height:1.2em}
+.load-step.swap{animation:sw2 .4s ease}
+@keyframes sw2{from{opacity:0;transform:translateY(6px)}}
+.wave{display:flex;justify-content:center;align-items:center;gap:4px;height:30px;margin:18px 0 14px}
+.wave i{width:4px;height:6px;border-radius:2px;background:#fff;animation:wv 1s ease-in-out infinite}
+@keyframes wv{50%{height:28px}}
+.load-hint{font-size:.7rem;color:var(--dim);line-height:1.5}
+.spark{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:rs 6s linear infinite}
+@keyframes rs{10%{opacity:.8}to{transform:translateY(-105vh);opacity:0}}
+.ripple{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border:2px solid #fff;border-radius:50%;pointer-events:none;animation:rp .8s ease-out forwards}
+@keyframes rp{to{transform:scale(8);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;padding:12px 20px;border-radius:999px;background:rgba(18,18,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);font-size:.85rem;font-weight:600;max-width:90vw;text-align:center;transition:transform .3s,opacity .3s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.err{border-color:rgba(255,255,255,.7)}
+.anim-off,body.tab-off *{animation-play-state:paused!important}
+@media(min-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.fids{grid-template-columns:repeat(4,1fr)}.gear{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.cards{grid-template-columns:repeat(3,1fr)}.features{grid-template-columns:repeat(4,1fr)}.feat{padding:14px}.profile{flex-direction:row;justify-content:space-between;align-items:center;padding:28px}.stats{min-width:360px}.fids{grid-template-columns:repeat(7,1fr)}.explorer{flex-direction:row;align-items:center;gap:22px}.explorer .dl-txt{flex:1}.hero{max-width:760px}.features{max-width:1180px;margin-left:auto;margin-right:auto}.hero{max-width:none}.hero>.eyebrow,.hero>h1,.hero>p,.hero>.strip,.hero>.search{max-width:640px;margin-left:auto;margin-right:auto}.hero>p{margin-top:16px}.hero>.eyebrow{display:flex;width:max-content}}
+@media(max-width:767px){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(24,24,24,.78)}.app-header,.toast{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero h1{color:#f2fff0}
+.hero h1 em{background-image:linear-gradient(100deg,#39ff14 20%,#d4ff3a 50%,#39ff14 80%)}
+.hero>p{color:rgba(190,255,170,.82)}
+.eyebrow{color:#39ff14;border-color:rgba(57,255,20,.4)}
+.eyebrow i{background:#39ff14}
+.strip b{color:#39ff14}
+.strip span{color:#9be88a}
+.feat b{color:#7dff4a}
+.feat small{color:#a9d9a0}
+.uid-input{color:#eaffe0;caret-color:#39ff14}
+.paste-btn{color:#d4ff3a}
+.pname{color:#f4ffe8;text-shadow:0 0 18px rgba(57,255,20,.35)}
+.uid-line{color:#7fd66f}
+.uid-line b{color:#d4ff3a}
+.pill{color:#eaffe0}
+.pill.prime{color:#ffe14a;border-color:rgba(255,225,74,.7)}
+.pill.verified{color:#39ff14;border-color:rgba(57,255,20,.7)}
+.mini-copy{color:#9be88a}
+.stat b{color:#39ff14}
+.stat small{color:#8fdc80}
+.bio h3{color:#7fd66f}
+.bio p{color:#d6f5cc}
+.card-h{color:#39ff14}
+.tier{color:#d4ff3a}
+.pts{color:#39ff14}
+.big-name{color:#7dffd0}
+.sub{color:#8fdc80}
+.k{color:#7fd66f}
+.v{color:#eaffe0}
+.sec-h{color:#39ff14}
+.gear-box b{color:#d4ff3a}
+.gchip{color:#b8ff9a;border-color:rgba(57,255,20,.35)}
+.empty{color:#7fa877}
+.fid small{color:#7fd66f}
+.fid b{color:#fff}
+.dl-title{color:#39ff14}
+.dl-sub{color:#bfe8b4}
+.dl-meta{color:#7fd66f}
+.dl-meta b{color:#d4ff3a}
+.explorer>svg{color:#39ff14}
+.percent{color:#39ff14}
+.load-name{color:#d4ff3a}
+.load-step{color:#a9d9a0}
+.load-hint{color:#7fa877}
+.error h4{color:#ff7a7a}
+.error p{color:#ffd0d0}
+.toast{color:#eaffe0}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0%,rgba(57,255,20,.25),transparent 55%),radial-gradient(rgba(57,255,20,.16) 1px,transparent 1.6px) 0 0/14px 14px,#000}
+.gate-box{width:min(92vw,380px);padding:30px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.gate-box img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(57,255,20,.7);box-shadow:0 0 30px rgba(57,255,20,.45)}
+.gate-box h2{font-size:1.4rem;font-weight:900;letter-spacing:2px;color:#39ff14;text-shadow:0 0 14px rgba(57,255,20,.5)}
+.gate-box p{font-size:.82rem;color:#a9d9a0}
+.gate-in{width:100%;height:56px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.45);color:#eaffe0;text-align:center;font-family:var(--mono);font-size:1.1rem;letter-spacing:2px;outline:0;caret-color:#39ff14}
+.gate-in:focus{border-color:#39ff14;box-shadow:0 0 0 4px rgba(57,255,20,.18)}
+.gate-btn{width:100%;height:54px;border-radius:999px;font-weight:800;letter-spacing:1px;color:#000;background:linear-gradient(180deg,#7dff4a,#2fd10f);box-shadow:0 10px 30px -10px rgba(57,255,20,.6)}
+.gate-btn:active{transform:scale(.975)}
+.gate-err{min-height:1.2em;font-size:.8rem;color:#ff7a7a;font-weight:600}
+.gate-box.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cost-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:14px 0 0;padding:12px 16px;border-radius:16px;font-size:.78rem;color:var(--mut)}
+.cost-note b{color:#39ff14}
+#wallet-text{font-weight:800;color:#39ff14;font-family:var(--mono)}
+.embedded .app-header{display:none}
+.embedded main{padding-top:16px}
+</style>
+</head>
+<body>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("embedded")}catch(e){document.documentElement.classList.add("embedded")}</script>
+<div class="bg"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<header class="app-header"><div class="header-in"><div class="brand"><div class="brand-ic"><img src="data:image/jpeg;base64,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" alt=""></div><div class="brand-txt"><span class="brand-name">𝐑𝐎𝐍𝐈 <b>𝐕𝐈𝐏</b></span><small>DEVELOPER RONI 6T9</small></div></div></div></header>
+<main>
+<section class="hero" id="hero">
+<div class="eyebrow"><i></i>Instant UID Lookup</div>
+<h1>𝐑𝐎𝐍𝐈 𝐕𝐈𝐏<br><em>𝐔𝐈𝐃 𝐂𝐇𝐀𝐂𝐊𝐄𝐑</em></h1>
+<p>Enter any UID and get the complete player report in seconds.</p>
+<div class="strip glass"><div><b>100+</b><span>Fields</span></div><div><b>Live</b><span>Data</span></div><div><b>Fast</b><span>Lookup</span></div></div>
+<div class="search glass"><form class="search-form" id="search-form" autocomplete="off">
+<div class="input-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="uid-input" class="uid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="PASTE UID" autocomplete="off" required><button type="button" class="paste-btn" id="btn-paste"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/></svg>Paste</button></div>
+<button type="submit" class="go-btn" id="btn-search"><span id="go-label">START</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
+<div class="cost-note glass" id="cost-note"><span>Each check costs <b>__UID_COST__ coins</b> &middot; VIP = free</span><span id="wallet-text"></span></div>
+<div class="features" id="features">
+<div class="feat glass"><div class="feat-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><b>Rank Tracking</b><small>BR and CS tiers with points.</small></div>
+<div class="feat glass"><div class="feat-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></div><b>Guild Details</b><small>Guild stats and leader info.</small></div>
+<div class="feat glass"><div class="feat-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></div><b>Full Armory</b><small>Weapons, outfits and skills.</small></div>
+<div class="feat glass"><div class="feat-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div><b>Raw Data Export</b><small>Save every field to a file.</small></div>
+</div>
+</section>
+<section class="error glass hidden" id="error"><div class="error-top"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg><div><h4 id="error-title">Lookup Failed</h4><p id="error-message">Player not found.</p></div></div><button class="retry" onclick="handleSearch()">Try Again</button></section>
+<section class="results hidden" id="results">
+<div class="profile glass"><div><span class="lvl" id="level-badge">LV. 0</span><h2 class="pname" id="player-name">Unknown Player</h2><div class="pills"><span class="pill"><span id="region-flag">🌐</span><span id="region-name">GLOBAL</span></span><span class="pill prime hidden" id="prime-pill">Prime</span><span class="pill verified hidden" id="vbadge-pill">Verified</span></div><div class="uid-line">UID <b id="player-uid">0</b><button class="mini-copy" onclick="copyUid()">Copy</button></div></div>
+<div class="stats"><div class="stat"><div class="stat-ic h"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.800-8 11-8 11z"/></svg></div><div><small>Likes</small><b id="player-likes">0</b></div></div><div class="stat"><div class="stat-ic s"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 .8-5.300 4.800L18.200 22 12 18.200 5.800 22l1.500-7.400L2 9.800 9 9z"/></svg></div><div><small>EXP</small><b id="player-exp">0</b></div></div></div></div>
+<div class="bio glass"><h3>Bio / Signature</h3><p id="player-signature">No signature set</p><button class="mini-copy" onclick="copyBio()">Copy</button></div>
+<div class="cards">
+<div class="card glass c-br"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div>Battle Royale</div><div class="tier" id="br-tier-name">Unranked</div><div class="pts" id="br-points">0 pts</div><div class="pair"><span class="k">Current Rank</span><b class="v" id="br-current-rank">-</b></div><div class="pair"><span class="k">Max Rank</span><b class="v" id="br-max-rank">-</b></div><div class="pair"><span class="k">Rank Display</span><b class="v" id="br-show-status">-</b></div></div>
+<div class="card glass c-cs"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 17.500L3 6V3h3l11.500 11.500M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></div>Clash Squad</div><div class="tier" id="cs-tier-name">Unranked</div><div class="pts" id="cs-points">0 Stars</div><div class="pair"><span class="k">Current Rank</span><b class="v" id="cs-current-rank">-</b></div><div class="pair"><span class="k">Max Rank</span><b class="v" id="cs-max-rank">-</b></div><div class="pair"><span class="k">Peak Points</span><b class="v" id="cs-peak-points">-</b></div><div class="pair"><span class="k">Rank Display</span><b class="v" id="cs-show-status">-</b></div></div>
+<div class="card glass c-meta"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></div>Account Info</div><div class="pair"><span class="k">Season</span><b class="v" id="meta-season-id">-</b></div><div class="pair"><span class="k">Account Type</span><b class="v" id="meta-account-type">-</b></div><div class="pair"><span class="k">Credit Score</span><b class="v" id="meta-credit-score">-</b></div><div class="pair"><span class="k">Release Version</span><b class="v" id="meta-release-version">-</b></div><div class="pair"><span class="k">Gender</span><b class="v" id="meta-gender">-</b></div><div class="pair"><span class="k">Language</span><b class="v" id="meta-language">-</b></div><div class="pair"><span class="k">Mode Prefer</span><b class="v" id="meta-mode-prefer">-</b></div><div class="pair"><span class="k">Time Active</span><b class="v" id="meta-time-active">-</b></div></div>
+<div class="card glass c-pet"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 3-6 6 0 2 1.500 3 3 3 1.200 0 2-.5 3-.5s1.800.5 3 .5c1.500 0 3-1 3-3 0-3-3-6-6-6z"/></svg></div>Pet</div><div class="big-name" id="pet-name">No Active Pet</div><div class="sub" id="pet-status-label">None equipped</div><div class="pair"><span class="k">Pet ID</span><b class="v" id="pet-id">-</b></div><div class="pair"><span class="k">Level</span><b class="v" id="pet-level">-</b></div><div class="pair"><span class="k">EXP</span><b class="v" id="pet-exp">-</b></div><div class="pair"><span class="k">Skin ID</span><b class="v" id="pet-skin-id">-</b></div><div class="pair"><span class="k">Skill ID</span><b class="v" id="pet-skill-id">-</b></div><div class="pair"><span class="k">Status</span><b class="v" id="pet-is-selected">-</b></div></div>
+<div class="card glass c-guild"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/></svg></div>Guild</div><div class="big-name" id="guild-name">No Guild (Solo)</div><div class="sub" id="guild-status-label">Unaffiliated</div><div class="pair"><span class="k">Guild ID</span><b class="v" id="guild-id">-</b></div><div class="pair"><span class="k">Level</span><b class="v" id="guild-level">-</b></div><div class="pair"><span class="k">Members</span><b class="v" id="guild-members">-</b></div><div class="pair"><span class="k">Owner ID</span><b class="v" id="guild-owner-id">-</b></div></div>
+<div class="card glass c-lead"><div class="card-h"><div class="card-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg></div>Guild Leader</div><div class="big-name" id="leader-name">No leader info</div><div class="pair"><span class="k">UID</span><b class="v" id="leader-uid">-</b></div><div class="pair"><span class="k">Level</span><b class="v" id="leader-level">-</b></div><div class="pair"><span class="k">Likes</span><b class="v" id="leader-likes">-</b></div><div class="pair"><span class="k">Region</span><b class="v" id="leader-region">-</b></div><div class="pair"><span class="k">BR Rank</span><b class="v" id="leader-br">-</b></div><div class="pair"><span class="k">CS Rank</span><b class="v" id="leader-cs">-</b></div><div class="pair"><span class="k">Created</span><b class="v" id="leader-created">-</b></div><div class="pair"><span class="k">Last Login</span><b class="v" id="leader-login">-</b></div></div>
+</div>
+<div class="armory glass"><h3 class="sec-h">Armory, Wardrobe and Fashion IDs</h3>
+<div class="gear"><div class="gear-box"><b>Weapons</b><div class="chips" id="weapons-chips"></div></div><div class="gear-box"><b>Outfits</b><div class="chips" id="outfits-chips"></div></div><div class="gear-box"><b>Skills</b><div class="chips" id="skills-chips"></div></div></div>
+<div class="fids"><div class="fid"><small>Avatar</small><b id="fid-avatar">-</b></div><div class="fid"><small>Banner</small><b id="fid-banner">-</b></div><div class="fid"><small>Booyah Pass</small><b id="fid-bpid">-</b></div><div class="fid"><small>BP Badges</small><b id="fid-bpbadges">-</b></div><div class="fid"><small>Pin</small><b id="fid-pin">-</b></div><div class="fid"><small>Badge</small><b id="fid-badge">-</b></div><div class="fid"><small>Head</small><b id="fid-head">-</b></div><div class="fid"><small>Mask</small><b id="fid-mask">-</b></div><div class="fid"><small>Face Paint</small><b id="fid-facepaint">-</b></div><div class="fid"><small>Top</small><b id="fid-top">-</b></div><div class="fid"><small>Bottom</small><b id="fid-bottom">-</b></div><div class="fid"><small>Shoe</small><b id="fid-shoe">-</b></div><div class="fid"><small>Animation</small><b id="fid-animation">-</b></div><div class="fid"><small>Transform</small><b id="fid-transform">-</b></div></div></div>
+<div class="explorer glass"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><div class="dl-txt"><h3 class="dl-title">All Database Fields</h3><p class="dl-sub">Every raw field returned by the server, saved in one text file.</p><div class="dl-meta" style="margin-top:14px"><div>File name<b id="dl-file-name">uid.txt</b></div><div>Fields<b id="dl-count">0</b></div></div></div><button class="dl-btn" onclick="downloadFields()">Download File</button></div>
+</section>
+</main>
+<section class="loading hidden" id="loading" role="status" aria-live="polite"><div class="loader-box glass"><div class="stage"><div class="halo"></div><div class="orbit"></div><div class="orbit two"></div><svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="47" pathLength="100"/><circle id="ringFill" cx="50" cy="50" r="47" pathLength="100"/></svg><div class="core"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div></div><div class="percent" id="loadPct">0%</div><div class="load-name" id="loadName">Searching player</div><div class="load-step" id="loadStep"></div><div class="wave"></div><div class="load-hint">Fetching live data. The first request can take a little longer. Tap anywhere to play.</div></div></section>
+<div class="toast" id="toast"></div>
+<script>
+const COST = Number("__UID_COST__") || 5;
+let wallet = {credits: null, vip: false};
+let currentPlayerData = null, allFields = {};
+const $ = id => document.getElementById(id);
+const safeText = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+const has = v => v !== undefined && v !== null && v !== "";
+const num = v => has(v) ? Number(v).toLocaleString() : "-";
+
+let toastTimer;
+function showToast(msg, isErr){
+  const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!isErr); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function copyToClipboard(text, okMsg){
+  const fallback = () => {
+    try{
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand("copy"); document.body.removeChild(ta);
+      showToast(ok ? (okMsg || "Copied!") : "Copy failed", !ok);
+    }catch(e){ showToast("Copy failed", true); }
+  };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => showToast(okMsg || "Copied!")).catch(fallback);
+  else fallback();
+}
+
+function applyPasted(raw){
+  const d = String(raw || "").replace(/\D/g, "");
+  if(!d) return false;
+  $("uid-input").value = d; showToast("Pasted: " + d + " - tap START");
+  return true;
+}
+async function pasteFromClipboard(){
+  const inp = $("uid-input");
+  try{
+    if(!navigator.clipboard || !navigator.clipboard.readText) throw 0;
+    const t = await navigator.clipboard.readText();
+    if(!applyPasted(t)) showToast("No numeric UID in clipboard", true);
+  }catch(e){ inp.focus(); showToast("Long-press the box and tap Paste", true); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadWallet();
+  $("search-form").addEventListener("submit", e => { e.preventDefault(); handleSearch(); });
+  $("btn-paste").addEventListener("click", pasteFromClipboard);
+  $("uid-input").addEventListener("paste", e => {
+    const t = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    if(t){ e.preventDefault(); if(!applyPasted(t)) showToast("No numeric UID found", true); }
+  });
+  try{ const u = new URLSearchParams(location.search).get("uid"); if(u){ $("uid-input").value = String(u).replace(/\D/g, ""); } }catch(e){}
+});
+
+window.handleSearch = () => { const u = $("uid-input").value.trim(); if(u) executeAudit(u); };
+window.newSearch = () => {
+  $("results").classList.add("hidden"); $("features").classList.remove("hidden");
+  $("uid-input").value = ""; window.scrollTo({top:0, behavior:"smooth"});
+  try{ const u = new URL(location.href); u.searchParams.delete("uid"); history.replaceState({}, "", u); }catch(e){}
+};
+
+function setWallet(credits, vip){
+  if(typeof credits === "number") wallet.credits = credits;
+  if(typeof vip === "boolean") wallet.vip = vip;
+  const w = $("wallet-text");
+  if(w) w.textContent = wallet.vip ? "VIP \u00b7 unlimited" : (wallet.credits === null ? "" : "Balance: " + Number(wallet.credits).toLocaleString() + " coins");
+  const l = $("go-label"); if(l) l.textContent = wallet.vip ? "START \u00b7 FREE" : "START \u00b7 " + COST + " COINS";
+}
+async function loadWallet(){
+  try{
+    const r = await fetch("/api/auth/me", {credentials:"same-origin"});
+    const d = await r.json();
+    if(d && d.ok) setWallet(d.credits, !!d.vip);
+  }catch(e){}
+}
+function notifyParent(){
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({type:"uid-check-done"}, location.origin); }catch(e){}
+}
+
+async function executeAudit(uid){
+  const clean = String(uid).replace(/\D/g, "");
+  if(clean.length < 5){ displayError("Invalid UID", "Please enter a valid numeric Free Fire UID."); return; }
+  hideError(); $("features").classList.add("hidden"); $("results").classList.add("hidden"); $("loading").classList.remove("hidden");
+  $("btn-search").disabled = true;
+
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 85000);
+  try{
+    const res = await fetch("/api/user/uid-check", {
+      method: "POST", credentials: "same-origin", signal: ctrl.signal,
+      headers: {"Content-Type": "application/json", Accept: "application/json"},
+      body: JSON.stringify({uid: clean})
+    });
+    let out = null; try{ out = await res.json(); }catch(e){}
+    if(!out) throw new Error("Server error (" + res.status + ")");
+    if(typeof out.credits_left === "number" || typeof out.vip === "boolean") setWallet(out.credits_left, out.vip);
+    if(!out.ok){
+      const e = new Error(out.error || "Player record not found.");
+      if(/insufficient/i.test(e.message)) e.title = "Not Enough Coins";
+      if(/not logged in/i.test(e.message)){ e.title = "Session Expired"; e.message = "Please log in again."; }
+      throw e;
+    }
+    currentPlayerData = out.data;
+    renderFullProfile(out.data);
+    showToast(out.vip ? "VIP: free check" : "-" + out.cost + " coins");
+    notifyParent();
+    try{ const u = new URL(location.href); u.searchParams.set("uid", clean); history.replaceState({}, "", u); }catch(e){}
+  }catch(err){
+    $("features").classList.remove("hidden");
+    displayError(err.title || "Lookup Failed", err.name === "AbortError" ? "The server took too long to respond. Please try again." : (err.message || "Unable to reach server."));
+  }finally{
+    clearTimeout(to); $("loading").classList.add("hidden"); $("btn-search").disabled = false;
+  }
+}
+
+function renderFullProfile(data){
+  const p = data.player || data;
+  const name = p.name || p.nickname || "Unknown Player";
+  safeText("level-badge", "LV. " + (has(p.level) ? p.level : 0));
+  safeText("player-name", name);
+  { const n = $("player-name"), L = Array.from(name).length; n.classList.toggle("long", L > 14 && L <= 22); n.classList.toggle("xlong", L > 22); }
+  safeText("player-uid", p.uid || "N/A");
+  safeText("region-flag", p.region_flag || "🌐");
+  safeText("region-name", String(p.region_name || p.region || "GLOBAL").toUpperCase());
+
+  const prime = $("prime-pill");
+  if(p.prime_level > 0){ prime.classList.remove("hidden"); prime.textContent = "Prime Lv. " + p.prime_level; } else prime.classList.add("hidden");
+  $("vbadge-pill").classList.toggle("hidden", !(p.celebrity_status || p.is_celebrity));
+
+  safeText("player-likes", has(p.likes) ? num(p.likes) : "0");
+  safeText("player-exp", has(p.exp) ? num(p.exp) : "0");
+  safeText("player-signature", p.signature || p.bio || "No signature set");
+
+  const br = p.battle_royale || {};
+  safeText("br-tier-name", br.tier || p.br_rank || "Unranked");
+  safeText("br-points", has(br.points) ? num(br.points) + " pts" : "0 pts");
+  safeText("br-current-rank", br.current_rank || br.tier || "-");
+  safeText("br-max-rank", br.max_rank || "-");
+  safeText("br-show-status", br.show_rank ? "Public" : "Private");
+
+  const cs = p.clash_squad || {};
+  safeText("cs-tier-name", cs.tier || p.cs_rank || "Unranked");
+  safeText("cs-points", has(cs.points) ? num(cs.points) + " Stars" : "0 Stars");
+  safeText("cs-current-rank", cs.current_rank || cs.tier || "-");
+  safeText("cs-max-rank", cs.max_rank || "-");
+  safeText("cs-peak-points", has(cs.peak_points) ? num(cs.peak_points) + " pts" : "-");
+  safeText("cs-show-status", cs.show_rank ? "Public" : "Private");
+
+  safeText("meta-season-id", has(p.season_id) ? "Season #" + p.season_id : "-");
+  safeText("meta-account-type", has(p.account_type) ? "Type " + p.account_type : "Standard");
+  const cr = p.credit_score || p.honor_score; safeText("meta-credit-score", cr ? cr + " / 100" : "100 / 100");
+  safeText("meta-release-version", p.release_version || p.most_recent_ob || "Latest");
+  safeText("meta-gender", p.gender === 1 ? "Male" : p.gender === 2 ? "Female" : (p.gender || "Not specified"));
+  safeText("meta-language", p.language || "English");
+  safeText("meta-mode-prefer", p.mode_prefer || "All modes");
+  safeText("meta-time-active", p.time_active || "Flexible");
+
+  const pet = p.pet || {};
+  if(pet.id || pet.name){
+    safeText("pet-name", pet.name || "Unnamed Pet"); safeText("pet-id", pet.id || "-");
+    safeText("pet-level", has(pet.level) ? "Lv. " + pet.level : "-"); safeText("pet-exp", has(pet.exp) ? num(pet.exp) : "-");
+    safeText("pet-skin-id", pet.skin_id || "-"); safeText("pet-skill-id", pet.skill_id || "-");
+    safeText("pet-is-selected", pet.is_selected ? "Active" : "Inactive"); safeText("pet-status-label", "Active companion");
+  } else {
+    safeText("pet-name", "No Active Pet");
+    ["pet-id","pet-level","pet-exp","pet-skin-id","pet-skill-id"].forEach(i => safeText(i, "-"));
+    safeText("pet-is-selected", "None"); safeText("pet-status-label", "None equipped");
+  }
+
+  const g = p.guild || {};
+  if(g.name || g.id){
+    safeText("guild-name", g.name || "Unnamed Guild"); safeText("guild-id", g.id || "-");
+    safeText("guild-level", has(g.level) ? "Level " + g.level : "-");
+    safeText("guild-members", has(g.member_count) && has(g.capacity) ? `${g.member_count} / ${g.capacity}` : "-");
+    safeText("guild-owner-id", g.owner_id || g.leader_uid || "-"); safeText("guild-status-label", "Official member");
+    safeText("leader-name", g.leader_name || "No leader info"); safeText("leader-uid", g.leader_uid || "-");
+    safeText("leader-level", has(g.leader_level) ? "Lv. " + g.leader_level : "-");
+    safeText("leader-likes", has(g.leader_likes) ? num(g.leader_likes) : "-");
+    safeText("leader-region", g.leader_region || "-");
+    safeText("leader-br", g.leader_br_points ? g.leader_br_points + " pts" : (g.leader_br_rank || "-"));
+    safeText("leader-cs", g.leader_cs_points ? g.leader_cs_points + " pts" : (g.leader_cs_rank || "-"));
+    safeText("leader-created", g.leader_created_at || "-"); safeText("leader-login", g.leader_last_login || "-");
+  } else {
+    safeText("guild-name", "No Guild (Solo)"); safeText("guild-status-label", "Unaffiliated");
+    ["guild-id","guild-level","guild-members","guild-owner-id","leader-uid","leader-level","leader-likes","leader-region","leader-br","leader-cs","leader-created","leader-login"].forEach(i => safeText(i, "-"));
+    safeText("leader-name", "No leader info");
+  }
+
+  const eq = p.equipment || {};
+  renderChips("weapons-chips", eq.weapons, "Weapon");
+  renderChips("outfits-chips", eq.outfits, "Outfit");
+  renderChips("skills-chips", eq.skills, "Skill");
+  const fm = {avatar:"avatar_id",banner:"banner_id",bpid:"bp_id",bpbadges:"bp_badges",pin:"pin_id",badge:"badge_id",head:"head_id",mask:"mask_id",facepaint:"face_paint_id",top:"top_id",bottom:"bottom_id",shoe:"shoe_id",animation:"animation_id",transform:"transform_animation_id"};
+  Object.keys(fm).forEach(k => safeText("fid-" + k, eq[fm[k]] || "-"));
+
+  allFields = p.all_fields || p.full_properties || {};
+  $("dl-count").textContent = Object.keys(allFields).length;
+  $("dl-file-name").textContent = ($("player-uid").textContent || "uid") + ".txt";
+
+  $("results").classList.remove("hidden");
+  requestAnimationFrame(() => $("results").scrollIntoView({behavior:"smooth", block:"start", inline:"nearest"}));
+}
+
+function renderChips(id, list, prefix){
+  const box = $(id); box.innerHTML = "";
+  if(Array.isArray(list) && list.length){
+    list.forEach(x => { const s = document.createElement("span"); s.className = "gchip"; s.textContent = `${prefix} #${x}`; box.appendChild(s); });
+  } else {
+    const s = document.createElement("span"); s.className = "empty"; s.textContent = "Nothing recorded"; box.appendChild(s);
+  }
+}
+
+window.downloadFields = () => {
+  const uid = $("player-uid").textContent || "uid";
+  const keys = Object.keys(allFields).sort();
+  const lines = [`Free Fire Player UID: ${uid}`, `Player: ${$("player-name").textContent}`, `Total fields: ${keys.length}`, "=".repeat(40)];
+  keys.forEach(k => { const v = allFields[k]; lines.push(`${k}: ${(v !== null && typeof v === "object") ? JSON.stringify(v) : String(v)}`); });
+  const text = lines.join("\n"), fname = `${uid}.txt`;
+  try{
+    const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+    const a = document.createElement("a"); a.href = url; a.download = fname; a.style.display = "none";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast("Download started: " + fname);
+  }catch(e){ copyToClipboard(text, "Download blocked. Fields copied instead."); }
+};
+
+window.copyUid = () => { const u = $("player-uid").textContent; if(u && u !== "0" && u !== "N/A") copyToClipboard(u, "UID copied!"); };
+window.copyBio = () => copyToClipboard($("player-signature").textContent, "Bio copied!");
+window.sharePlayerLink = () => {
+  const u = $("player-uid").textContent; if(!u || u === "0" || u === "N/A") return;
+  let base = ""; try{ base = location.origin + location.pathname; if(!/^https?:/.test(base)) base = ""; }catch(e){}
+  copyToClipboard(base ? `${base}?uid=${u}` : u, base ? "Link copied!" : "UID copied!");
+};
+
+function displayError(title, msg){ $("error-title").textContent = title; $("error-message").textContent = msg; $("error").classList.remove("hidden"); $("error").scrollIntoView({behavior:"smooth", block:"center"}); }
+function hideError(){ $("error").classList.add("hidden"); }
+</script>
+<script>
+(function(){
+  const box=document.getElementById("loading"); if(!box) return;
+  const STEPS=["Connecting to server","Searching player","Reading rank and guild","Opening the armory","Calculating account value","Almost there"];
+  const wave=box.querySelector(".wave");
+  for(let i=0;i<13;i++){const b=document.createElement("i");b.style.animationDelay=`${-(i%7)*0.13}s`;wave.appendChild(b);}
+  for(let i=0;i<14;i++){const d=document.createElement("span");d.className="spark";d.style.left=`${(i*37+5)%100}%`;d.style.animationDuration=`${5+(i%5)}s`;d.style.animationDelay=`${-i*0.7}s`;box.appendChild(d);}
+  box.addEventListener("pointerdown",e=>{const r=document.createElement("span");r.className="ripple";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";r.addEventListener("animationend",()=>r.remove());box.appendChild(r);setTimeout(()=>r.remove(),900);});
+  const pct=document.getElementById("loadPct"),ring=document.getElementById("ringFill"),stepEl=document.getElementById("loadStep");
+  function setP(p){pct.textContent=Math.floor(p)+"%";ring.style.strokeDashoffset=100-p;}
+  function setStep(t){if(stepEl.textContent===t)return;stepEl.textContent=t;stepEl.classList.remove("swap");void stepEl.offsetWidth;stepEl.classList.add("swap");}
+  let timer=null;
+  function start(){
+    clearInterval(timer);document.body.classList.add("busy");setP(0);setStep(STEPS[0]);
+    const t0=Date.now();
+    timer=setInterval(()=>{const t=(Date.now()-t0)/1000;setP(Math.min(99,90*(1-Math.exp(-t/6))+9*(1-Math.exp(-t/60))));setStep(STEPS[Math.min(STEPS.length-1,Math.floor(t/2.5))]);},200);
+  }
+  function stop(){clearInterval(timer);document.body.classList.remove("busy");}
+  new MutationObserver(()=>{box.classList.contains("hidden")?stop():start();}).observe(box,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+<script>
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("anim-off",!e.isIntersecting)),{rootMargin:"60px"});
+  document.querySelectorAll(".go-btn,.dl-btn,.hero h1 em,.eyebrow i").forEach(el=>io.observe(el));
+  document.addEventListener("visibilitychange",()=>document.body.classList.toggle("tab-off",document.hidden));
+})();
+</script>
+</body>
+</html>
